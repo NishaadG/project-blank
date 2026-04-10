@@ -11,8 +11,14 @@ config_version=5
 [application]
 
 config/name="Project_Blank"
+run/main_scene="uid://bny7aqncmvlg6"
 config/features=PackedStringArray("4.6", "Mobile")
 config/icon="res://icon.svg"
+
+[autoload]
+
+DataManager="*uid://dcklj5tn8s4tg"
+GameManager="*uid://bwije2xhukww3"
 
 [display]
 
@@ -20,6 +26,10 @@ window/size/viewport_width=720
 window/size/viewport_height=1280
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+
+[gui]
+
+theme/custom_font="uid://be56akjmprmt3"
 
 [physics]
 
@@ -29,3 +39,4 @@ window/stretch/aspect="expand"
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
+environment/defaults/default_clear_color=Color(0, 0, 0, 1)

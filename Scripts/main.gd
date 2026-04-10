@@ -1,0 +1,152 @@
+extends Node2D
+
+# --- UI REFERENCES ---
+@onready var console_log = $UI/ConsoleLog
+@onready var hack_button = $UI/HackButton
+@onready var system_panel = $UI/SystemPanel
+@onready var tab_container = $UI/SystemPanel/TabContainer
+@onready var top_hud = $UI/TopHUD
+@onready var bits_label = $UI/TopHUD/BitsLabel
+
+# --- BUTTON REFERENCES ---
+@onready var unlock_top_hud_btn = $UI/SystemPanel/TabContainer/Systems/VBoxContainer/UnlockTopHudBtn
+@onready var unlock_kinetics_btn = $UI/SystemPanel/TabContainer/Systems/VBoxContainer/UnlockKineticsBtn
+@onready var unlock_subroutines_btn = $UI/SystemPanel/TabContainer/Systems/VBoxContainer/UnlockSubroutinesBtn
+@onready var upgrade_speed_btn = $UI/SystemPanel/TabContainer/Kinetics/VBoxContainer/UpgradeSpeedBtn
+@onready var upgrade_idle_btn = $UI/SystemPanel/TabContainer/Subroutines/VBoxContainer/UpgradeIdleBtn
+
+# --- ENTITY REFERENCES ---
+@onready var kernel = $Kernel
+@onready var anomaly = $Anomaly
+
+func _ready() -> void:
+	randomize()
+	
+	# Connect global signals
+	DataManager.bits_changed.connect(_on_bits_changed)
+	
+	# Connect UI click signals
+	hack_button.pressed.connect(_on_hack_button_pressed)
+	unlock_top_hud_btn.pressed.connect(_on_unlock_top_hud_pressed)
+	unlock_kinetics_btn.pressed.connect(_on_unlock_kinetics_pressed)
+	unlock_subroutines_btn.pressed.connect(_on_unlock_subroutines_pressed)
+	upgrade_speed_btn.pressed.connect(_on_upgrade_speed_pressed)
+	upgrade_idle_btn.pressed.connect(_on_upgrade_idle_pressed)
+	
+	# Initial UI sync
+	update_ui()
+
+func _on_bits_changed(total_bits: int) -> void:
+	# Phase 1 trigger
+	if total_bits >= 1 and GameManager.current_phase == 0:
+		GameManager.current_phase = 1
+		
+	# Phase 2 hack availability
+	if GameManager.current_phase == 1 and total_bits >= 10:
+		hack_button.visible = true
+		
+	update_ui()
+
+func _on_hack_button_pressed() -> void:
+	if DataManager.bits >= 10:
+		DataManager.add_bits(-10) 
+		GameManager.current_phase = 2
+		
+		# Shrink the arena to the top 75%
+		GameManager.stats["safe_zone_bottom"] = 0.75 
+		
+		# RELOCATION PROTOCOL: Move entities out of the UI zone safely
+		var new_center_y = (get_viewport_rect().size.y * 0.75) / 2
+		kernel.global_position = Vector2(get_viewport_rect().size.x / 2, new_center_y)
+		kernel.linear_velocity = Vector2.ZERO 
+		
+		anomaly.respawn() 
+		
+		console_log.text = "> SYSTEM_PANEL.EXE MOUNTED."
+		update_ui()
+
+func _on_unlock_top_hud_pressed() -> void:
+	var cost = GameManager.upgrades["unlock_top_hud"]["base_cost"]
+	if DataManager.bits >= cost and GameManager.upgrades["unlock_top_hud"]["level"] == 0:
+		DataManager.add_bits(-cost)
+		GameManager.upgrades["unlock_top_hud"]["level"] = 1
+		
+		# DYNAMIC BOUNDARY SHIFT: Reserve the top 5%
+		GameManager.stats["safe_zone_top"] = 0.037
+		
+		# RELOCATION: If kernel is at the very top, push it down slightly
+		if kernel.global_position.y < get_viewport_rect().size.y * 0.05:
+			kernel.global_position.y = (get_viewport_rect().size.y * 0.05) + 20
+		
+		anomaly.respawn() # Ensure anomaly didn't spawn in the new HUD zone
+		update_ui()
+
+func _on_unlock_kinetics_pressed() -> void:
+	var cost = GameManager.upgrades["unlock_kinetics"]["base_cost"]
+	if DataManager.bits >= cost and GameManager.upgrades["unlock_kinetics"]["level"] == 0:
+		DataManager.add_bits(-cost)
+		GameManager.upgrades["unlock_kinetics"]["level"] = 1
+		update_ui()
+
+func _on_unlock_subroutines_pressed() -> void:
+	var cost = GameManager.upgrades["unlock_subroutines"]["base_cost"]
+	if DataManager.bits >= cost and GameManager.upgrades["unlock_subroutines"]["level"] == 0:
+		DataManager.add_bits(-cost)
+		GameManager.upgrades["unlock_subroutines"]["level"] = 1
+		update_ui()
+
+func _on_upgrade_speed_pressed() -> void:
+	var cost = GameManager.get_upgrade_cost("speed")
+	if DataManager.bits >= cost:
+		DataManager.add_bits(-cost)
+		GameManager.upgrades["speed"]["level"] += 1
+		GameManager.stats["max_speed"] += 500.0 
+		update_ui()
+
+func _on_upgrade_idle_pressed() -> void:
+	var cost = GameManager.get_upgrade_cost("idle_miner")
+	if DataManager.bits >= cost:
+		DataManager.add_bits(-cost)
+		GameManager.upgrades["idle_miner"]["level"] += 1
+		GameManager.stats["idle_generation"] += 1 # Adds 1 passive Bit per second
+		update_ui()
+
+func update_ui() -> void:
+	# Core Phase Visibility
+	hack_button.visible = (GameManager.current_phase == 1 and DataManager.bits >= 10)
+	system_panel.visible = (GameManager.current_phase >= 2)
+	
+	# The Whisper Log
+	if GameManager.current_phase >= 1:
+		console_log.text = "> DATA FRAGMENTS RECOVERED: " + str(DataManager.bits)
+		
+	# Phase 2 UI Logic
+	if GameManager.current_phase >= 2:
+		
+		# TOP HUD VISIBILITY & LOGIC
+		var hud_unlocked = GameManager.upgrades["unlock_top_hud"]["level"] == 1
+		top_hud.visible = hud_unlocked
+		unlock_top_hud_btn.visible = !hud_unlocked
+		
+		if hud_unlocked:
+			bits_label.text = "BITS: " + str(DataManager.bits)
+		
+		# Kinetics Unlock & Tab Management
+		var kinetics_unlocked = GameManager.upgrades["unlock_kinetics"]["level"] == 1
+		unlock_kinetics_btn.visible = !kinetics_unlocked
+		tab_container.set_tab_hidden(1, !kinetics_unlocked) 
+		
+		# Subroutines Unlock & Tab Management
+		var subroutines_unlocked = GameManager.upgrades["unlock_subroutines"]["level"] == 1
+		unlock_subroutines_btn.visible = !subroutines_unlocked
+		tab_container.set_tab_hidden(2, !subroutines_unlocked)
+		
+		# Update Kinetics Button Text
+		var speed_lvl = GameManager.upgrades["speed"]["level"]
+		var speed_cost = GameManager.get_upgrade_cost("speed")
+		upgrade_speed_btn.text = "> Overclock_Thrusters.sh -- [ Lvl " + str(speed_lvl) + " ] (Cost: " + str(speed_cost) + ")"
+		
+		# Update Idle Button Text
+		var idle_lvl = GameManager.upgrades["idle_miner"]["level"]
+		var idle_cost = GameManager.get_upgrade_cost("idle_miner")
+		upgrade_idle_btn.text = "> Execute_Daemon: [ Bit_Miner.exe ] -- Lvl " + str(idle_lvl) + " (Cost: " + str(idle_cost) + ")"

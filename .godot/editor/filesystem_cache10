@@ -1,0 +1,17 @@
+63f7b34db8d8cdea90c76aacccf841ec
+::res://::1775821790
+icon.svg::CompressedTexture2D::8336466925093042949::1775800521::1775800529::1::::<><><>0<>0<>7aa85c61caa668b2e1e1b71d447600a4<>res://.godot/imported/icon.svg-218a8f2b3041327d8a5756f3a245f83b.ctex::
+::res://Assets/::1775821743
+anomaly.png::CompressedTexture2D::8861333833235091619::1775815280::1775815284::1::::<><><>0<>0<>322d1769df32ad43b6367b0798c8b314<>res://.godot/imported/anomaly.png-a49f34b1d050cd282c63c1205c2598f9.ctex::
+kernel.png::CompressedTexture2D::951263763917595450::1775815267::1775815284::1::::<><><>0<>0<>c6ec3f64e9160ff2c68baed209679ee1<>res://.godot/imported/kernel.png-445703b53a151b344cc15f93fdacb3b9.ctex::
+ShareTechMono-Regular.ttf::FontFile::2730990157345478282::1775821701::1775821743::1::::<><><>0<>0<>a1788c02288eb6c4f0d5a9b1947d76e0<>res://.godot/imported/ShareTechMono-Regular.ttf-b49ec6d9582428da67fcbe73353eddbf.fontdata::
+::res://Autoloads/::1775819542
+data_manager.gd::GDScript::7320969080648830336::1775801452::0::1::::<>Node<><>0<>0<><>::
+game_manager.gd::GDScript::3947645315878958864::1775819542::0::1::::<>Node<><>0<>0<><>::
+::res://Scenes/::1775821778
+anomaly.tscn::PackedScene::2707120468173389737::1775815601::0::1::::<><><>0<>0<><>::uid://dyiq4x4bp4wpv::::res://Assets/anomaly.png<>uid://c3xejapqnbqhd::::res://Scripts/anomaly.gd
+main.tscn::PackedScene::3350364521417288447::1775821778::0::1::::<><><>0<>0<><>::uid://vwp2p8y5shpn::::res://Scripts/main.gd<>uid://hvbha3o4jwku::::res://Scripts/kernel.gd<>uid://betl44wk5bnj2::::res://Scenes/anomaly.tscn
+::res://Scripts/::1775820625
+anomaly.gd::GDScript::6785868641627157065::1775815601::0::1::::<>Area2D<><>0<>0<><>::
+kernel.gd::GDScript::534747099781335576::1775819487::0::1::::<>RigidBody2D<><>0<>0<><>::
+main.gd::GDScript::1520341838274978519::1775820625::0::1::::<>Node2D<><>0<>0<><>::

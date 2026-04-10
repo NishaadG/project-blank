@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://betl44wk5bnj2"]
+
+[ext_resource type="Texture2D" uid="uid://dyiq4x4bp4wpv" path="res://Assets/anomaly.png" id="1_q05g6"]
+[ext_resource type="Script" uid="uid://c3xejapqnbqhd" path="res://Scripts/anomaly.gd" id="1_ycr0p"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ycr0p"]
+size = Vector2(8, 8)
+
+[node name="Anomaly" type="Area2D" unique_id=914243220]
+script = ExtResource("1_ycr0p")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=932115932]
+texture = ExtResource("1_q05g6")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1028990858]
+shape = SubResource("RectangleShape2D_ycr0p")
