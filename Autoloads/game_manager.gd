@@ -36,6 +36,11 @@ var upgrades: Dictionary = {
 		"level": 0,
 		"base_cost": 25,
 		"cost_multiplier": 1.15
+	},
+	"extraction_power": {
+		"level": 0,
+		"base_cost": 50,
+		"cost_multiplier": 1.5 # High multiplier! Next levels: 150, 450, 1350...
 	}
 }
 
@@ -43,4 +48,4 @@ var upgrades: Dictionary = {
 func get_upgrade_cost(id: String) -> int:
 	var u = upgrades[id]
 	# Cost = Base * (Multiplier ^ Level)
-	return int(u["base_cost"] * pow(u["cost_multiplier"], u["level"]))	
+	return int(u["base_cost"])	

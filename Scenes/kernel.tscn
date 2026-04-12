@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://508mbjx0gf4k"]
+
+[ext_resource type="Script" uid="uid://hvbha3o4jwku" path="res://Scripts/kernel.gd" id="1_q3ulo"]
+
+[sub_resource type="CompressedTexture2D" id="CompressedTexture2D_jjgbg"]
+load_path = "res://.godot/imported/kernel.png-445703b53a151b344cc15f93fdacb3b9.ctex"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bo1nx"]
+size = Vector2(16, 16)
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_q3ulo"]
+blend_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_q3ulo"]
+offsets = PackedFloat32Array(0.5408163, 0.54591835)
+colors = PackedColorArray(0.622881, 0.62288105, 0.62288094, 1, 1, 1, 1, 0.003921569)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_nkyvm"]
+gradient = SubResource("Gradient_q3ulo")
+
+[sub_resource type="Curve" id="Curve_0e20s"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_b7yho"]
+curve = SubResource("Curve_0e20s")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_q3ulo"]
+particle_flag_disable_z = true
+direction = Vector3(0, 0, 0)
+spread = 180.0
+gravity = Vector3(0, 0, 0)
+scale_max = 20.23
+scale_curve = SubResource("CurveTexture_b7yho")
+color_ramp = SubResource("GradientTexture1D_nkyvm")
+
+[node name="Kernel" type="RigidBody2D" unique_id=178694451]
+gravity_scale = 0.0
+linear_damp = 2.0
+script = ExtResource("1_q3ulo")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1711751545]
+texture = SubResource("CompressedTexture2D_jjgbg")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1955321943]
+shape = SubResource("RectangleShape2D_bo1nx")
+
+[node name="SpeedTrail" type="GPUParticles2D" parent="." unique_id=931925130]
+material = SubResource("CanvasItemMaterial_q3ulo")
+lifetime = 0.15000000000000002
+process_material = SubResource("ParticleProcessMaterial_q3ulo")

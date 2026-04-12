@@ -7,13 +7,14 @@ extends Node2D
 @onready var tab_container = $UI/SystemPanel/TabContainer
 @onready var top_hud = $UI/TopHUD
 @onready var bits_label = $UI/TopHUD/BitsLabel
-
+@onready var pulse_manager = $UI/PulseManager
 # --- BUTTON REFERENCES ---
 @onready var unlock_top_hud_btn = $UI/SystemPanel/TabContainer/Systems/VBoxContainer/UnlockTopHudBtn
 @onready var unlock_kinetics_btn = $UI/SystemPanel/TabContainer/Systems/VBoxContainer/UnlockKineticsBtn
 @onready var unlock_subroutines_btn = $UI/SystemPanel/TabContainer/Systems/VBoxContainer/UnlockSubroutinesBtn
 @onready var upgrade_speed_btn = $UI/SystemPanel/TabContainer/Kinetics/VBoxContainer/UpgradeSpeedBtn
 @onready var upgrade_idle_btn = $UI/SystemPanel/TabContainer/Subroutines/VBoxContainer/UpgradeIdleBtn
+@onready var upgrade_extraction_btn = $UI/SystemPanel/TabContainer/Kinetics/VBoxContainer/UpgradeExtractionBtn
 
 # --- ENTITY REFERENCES ---
 @onready var kernel = $Kernel
@@ -32,7 +33,9 @@ func _ready() -> void:
 	unlock_subroutines_btn.pressed.connect(_on_unlock_subroutines_pressed)
 	upgrade_speed_btn.pressed.connect(_on_upgrade_speed_pressed)
 	upgrade_idle_btn.pressed.connect(_on_upgrade_idle_pressed)
-	
+	upgrade_extraction_btn.pressed.connect(_on_upgrade_extraction_pressed)
+	start_pulse_animation()
+	update_pulse_lines() # In case we load a save file later
 	# Initial UI sync
 	update_ui()
 
@@ -110,6 +113,7 @@ func _on_upgrade_idle_pressed() -> void:
 		GameManager.upgrades["idle_miner"]["level"] += 1
 		GameManager.stats["idle_generation"] += 1 # Adds 1 passive Bit per second
 		update_ui()
+		update_pulse_lines()
 
 func update_ui() -> void:
 	# Core Phase Visibility
@@ -150,3 +154,69 @@ func update_ui() -> void:
 		var idle_lvl = GameManager.upgrades["idle_miner"]["level"]
 		var idle_cost = GameManager.get_upgrade_cost("idle_miner")
 		upgrade_idle_btn.text = "> Execute_Daemon: [ Bit_Miner.exe ] -- Lvl " + str(idle_lvl) + " (Cost: " + str(idle_cost) + ")"
+		
+		var ext_lvl = GameManager.upgrades["extraction_power"]["level"]
+		var ext_cost = GameManager.get_upgrade_cost("extraction_power")
+		upgrade_extraction_btn.text = "> Override_Extraction.sh -- [ Lvl " + str(ext_lvl) + " ] (Cost: " + str(ext_cost) + ")"
+# --- THE FIBER OPTIC ARRAY ---
+
+func update_pulse_lines() -> void:
+	var total_miners = GameManager.stats["idle_generation"]
+	var max_visual_lines = 500 # We raised your GPU cap!
+	
+	var target_lines = min(total_miners, max_visual_lines)
+	var current_lines = pulse_manager.get_child_count()
+	
+	# THE SCALING MATH: How much data is forced through each physical line?
+	var compression_ratio = max(1.0, float(total_miners) / float(max_visual_lines))
+	
+	# THE EVOLUTION: Base thickness is 2px. 
+	# For every extra 5x compression, the cable grows 1 pixel thicker (caps at 10px so it doesn't cover the screen).
+	var line_thickness = clamp(1.0 + floor(compression_ratio / 5.0), 1.0, 10.0)
+	
+	# 1. Instantly upgrade all EXISTING lines so the player sees the cables swell
+	for line in pulse_manager.get_children():
+		line.size.x = line_thickness
+	
+	# 2. Spawn any missing lines (until we hit the 500 cap)
+	while current_lines < target_lines:
+		var line = ColorRect.new()
+		
+		# Ghost mode
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE 
+		
+		# Additive Light Blending
+		line.color = Color(0.9, 0.9, 0.9, 0.0) 
+		var glow_material = CanvasItemMaterial.new()
+		glow_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		line.material = glow_material
+		
+		line.set_anchors_preset(Control.PRESET_LEFT_WIDE)
+		line.size.x = line_thickness # Apply the dynamic thickness
+		
+		# Spawn at a random width coordinate
+		var max_x = get_viewport_rect().size.x - line.size.x
+		line.position.x = randf_range(0.0, max_x)
+		
+		pulse_manager.add_child(line)
+		current_lines += 1
+
+func start_pulse_animation() -> void:
+	var pulse_tween = create_tween().set_loops()
+	
+	# Fades to 15% opacity (Additive blending makes this look much brighter when they stack!)
+	pulse_tween.tween_method(_set_array_alpha, 0.0, 0.15, 2.0).set_ease(Tween.EASE_IN_OUT)
+	pulse_tween.tween_method(_set_array_alpha, 0.15, 0.0, 2.0).set_ease(Tween.EASE_IN_OUT)
+	pulse_tween.tween_interval(1.5)
+
+func _set_array_alpha(value: float) -> void:
+	# This function is called rapidly by the tween, applying the exact alpha to EVERY line at once
+	for line in pulse_manager.get_children():
+		line.color.a = value
+		
+func _on_upgrade_extraction_pressed() -> void:
+	var cost = GameManager.get_upgrade_cost("extraction_power")
+	if DataManager.bits >= cost:
+		DataManager.add_bits(-cost)
+		GameManager.upgrades["extraction_power"]["level"] += 1
+		update_ui()

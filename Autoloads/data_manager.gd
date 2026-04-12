@@ -1,7 +1,7 @@
 extends Node
 
 signal bits_changed(new_total: int)
-var bits: int = 5000
+var bits: int = 500000000
 var idle_timer: Timer
 
 func _ready() -> void:
