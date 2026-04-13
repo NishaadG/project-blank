@@ -15,10 +15,15 @@ extends Node2D
 @onready var upgrade_speed_btn = $UI/SystemPanel/TabContainer/Kinetics/VBoxContainer/UpgradeSpeedBtn
 @onready var upgrade_idle_btn = $UI/SystemPanel/TabContainer/Subroutines/VBoxContainer/UpgradeIdleBtn
 @onready var upgrade_extraction_btn = $UI/SystemPanel/TabContainer/Kinetics/VBoxContainer/UpgradeExtractionBtn
-
+@onready var upgrade_bus_btn = $UI/SystemPanel/TabContainer/Subroutines/VBoxContainer/UpgradeBusBtn # Or wherever you put it
+@onready var perimeter_bus = $PerimeterBus
 # --- ENTITY REFERENCES ---
 @onready var kernel = $Kernel
-@onready var anomaly = $Anomaly
+@onready var anomaly_container = $AnomalyContainer
+@onready var upgrade_multithread_btn = $UI/SystemPanel/TabContainer/Kinetics/VBoxContainer/UpgradeMultiThreadBtn
+
+# We load the actual Anomaly file so we can copy it infinitely
+const ANOMALY_SCENE = preload("res://Scenes/anomaly.tscn") # WARNING: Make sure this path is correct for your project!
 
 func _ready() -> void:
 	randomize()
@@ -37,6 +42,9 @@ func _ready() -> void:
 	start_pulse_animation()
 	update_pulse_lines() # In case we load a save file later
 	# Initial UI sync
+	upgrade_multithread_btn.pressed.connect(_on_upgrade_multithread_pressed)
+	_sync_anomalies() # Ensure we spawn our first one when the game starts!
+	upgrade_bus_btn.pressed.connect(_on_upgrade_bus_pressed)
 	update_ui()
 
 func _on_bits_changed(total_bits: int) -> void:
@@ -63,7 +71,8 @@ func _on_hack_button_pressed() -> void:
 		kernel.global_position = Vector2(get_viewport_rect().size.x / 2, new_center_y)
 		kernel.linear_velocity = Vector2.ZERO 
 		
-		anomaly.respawn() 
+		for a in anomaly_container.get_children():
+			a.respawn()
 		
 		console_log.text = "> SYSTEM_PANEL.EXE MOUNTED."
 		update_ui()
@@ -81,7 +90,8 @@ func _on_unlock_top_hud_pressed() -> void:
 		if kernel.global_position.y < get_viewport_rect().size.y * 0.05:
 			kernel.global_position.y = (get_viewport_rect().size.y * 0.05) + 20
 		
-		anomaly.respawn() # Ensure anomaly didn't spawn in the new HUD zone
+		for a in anomaly_container.get_children():
+			a.respawn()
 		update_ui()
 
 func _on_unlock_kinetics_pressed() -> void:
@@ -158,49 +168,71 @@ func update_ui() -> void:
 		var ext_lvl = GameManager.upgrades["extraction_power"]["level"]
 		var ext_cost = GameManager.get_upgrade_cost("extraction_power")
 		upgrade_extraction_btn.text = "> Override_Extraction.sh -- [ Lvl " + str(ext_lvl) + " ] (Cost: " + str(ext_cost) + ")"
+		# --- SECRET UNLOCK LOGIC ---
+		
+		# Only reveal the Multi-Thread button if Extraction is Level 10 or higher
+		if ext_lvl >= 10:
+			upgrade_multithread_btn.visible = true
+			
+			# Update its text
+			var mt_lvl = GameManager.upgrades["multi_thread"]["level"]
+			var mt_cost = GameManager.get_upgrade_cost("multi_thread")
+			upgrade_multithread_btn.text = "> Multi_Thread.exe -- [ Lvl " + str(mt_lvl) + " ] (Cost: " + str(mt_cost) + ")"
+		else:
+			upgrade_multithread_btn.visible = false
+			
+			# --- PERIMETER BUS SECRET UNLOCK ---
+		# Checks if your base bit miner is level 10
+		var miner_lvl = GameManager.upgrades["idle_miner"]["level"] 
+		
+		if miner_lvl >= 10:
+			upgrade_bus_btn.visible = true
+			var bus_lvl = GameManager.upgrades["perimeter_bus"]["level"]
+			var bus_cost = GameManager.get_upgrade_cost("perimeter_bus")
+			# Properly formatted to match your other upgrades
+			upgrade_bus_btn.text = "> Perimeter_Bus.exe -- [ Lvl " + str(bus_lvl) + " ] (Cost: " + str(bus_cost) + ")"
+		else:
+			upgrade_bus_btn.visible = false
 # --- THE FIBER OPTIC ARRAY ---
 
 func update_pulse_lines() -> void:
+	# (Removed the z_index line so these stay safely under the UI)
+	
 	var total_miners = GameManager.stats["idle_generation"]
-	var max_visual_lines = 500 # We raised your GPU cap!
+	var max_visual_lines = 500 
 	
 	var target_lines = min(total_miners, max_visual_lines)
 	var current_lines = pulse_manager.get_child_count()
 	
-	# THE SCALING MATH: How much data is forced through each physical line?
 	var compression_ratio = max(1.0, float(total_miners) / float(max_visual_lines))
+	var line_thickness = clamp(1.0 + (compression_ratio / 20.0), 1.0, 6.0)
 	
-	# THE EVOLUTION: Base thickness is 2px. 
-	# For every extra 5x compression, the cable grows 1 pixel thicker (caps at 10px so it doesn't cover the screen).
-	var line_thickness = clamp(1.0 + floor(compression_ratio / 5.0), 1.0, 10.0)
-	
-	# 1. Instantly upgrade all EXISTING lines so the player sees the cables swell
+	# 1. Update existing lines safely (Only touch Width, let the Anchor handle Height)
 	for line in pulse_manager.get_children():
-		line.size.x = line_thickness
+		line.size.x = line_thickness 
 	
-	# 2. Spawn any missing lines (until we hit the 500 cap)
+	# 2. Spawn missing lines
 	while current_lines < target_lines:
 		var line = ColorRect.new()
 		
-		# Ghost mode
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE 
-		
-		# Additive Light Blending
 		line.color = Color(0.9, 0.9, 0.9, 0.0) 
 		var glow_material = CanvasItemMaterial.new()
 		glow_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 		line.material = glow_material
 		
 		line.set_anchors_preset(Control.PRESET_LEFT_WIDE)
-		line.size.x = line_thickness # Apply the dynamic thickness
 		
-		# Spawn at a random width coordinate
-		var max_x = get_viewport_rect().size.x - line.size.x
+		# THE FIX: Only set custom minimum width. Godot's anchor will perfectly stretch the height!
+		line.custom_minimum_size.x = line_thickness
+		line.size.x = line_thickness 
+		
+		var max_x = get_viewport_rect().size.x - line_thickness
 		line.position.x = randf_range(0.0, max_x)
 		
 		pulse_manager.add_child(line)
 		current_lines += 1
-
+		
 func start_pulse_animation() -> void:
 	var pulse_tween = create_tween().set_loops()
 	
@@ -219,4 +251,31 @@ func _on_upgrade_extraction_pressed() -> void:
 	if DataManager.bits >= cost:
 		DataManager.add_bits(-cost)
 		GameManager.upgrades["extraction_power"]["level"] += 1
+		update_ui()
+func _sync_anomalies() -> void:
+	var target_amount = GameManager.stats["max_anomalies"]
+	var current_amount = anomaly_container.get_child_count()
+	
+	# If we have less anomalies than our stat allows, spawn the missing ones!
+	while current_amount < target_amount:
+		var new_anomaly = ANOMALY_SCENE.instantiate()
+		anomaly_container.add_child(new_anomaly)
+		# (The anomaly.gd script's _ready() function will automatically teleport it to a safe random spot!)
+		current_amount += 1
+
+func _on_upgrade_multithread_pressed() -> void:
+	var cost = GameManager.get_upgrade_cost("multi_thread")
+	if DataManager.bits >= cost:
+		DataManager.add_bits(-cost)
+		GameManager.upgrades["multi_thread"]["level"] += 1
+		GameManager.stats["max_anomalies"] += 1
+		_sync_anomalies() # Instantly spawns the new target!
+		update_ui()
+
+func _on_upgrade_bus_pressed() -> void:
+	var cost = GameManager.get_upgrade_cost("perimeter_bus")
+	if DataManager.bits >= cost:
+		DataManager.add_bits(-cost)
+		GameManager.upgrades["perimeter_bus"]["level"] += 1
+		perimeter_bus._sync_packets() 
 		update_ui()

@@ -1,0 +1,14 @@
+Node2D
+GPUParticles2D
+Control
+ColorRect
+Button
+Label
+HBoxContainer
+Panel
+VBoxContainer
+MarginContainer
+TabContainer
+CanvasLayer
+CollisionShape2D
+Sprite2D

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://vwp2p8y5shpn" path="res://Scripts/main.gd" id="1_8gbba"]
 [ext_resource type="PackedScene" uid="uid://508mbjx0gf4k" path="res://Scenes/kernel.tscn" id="2_8gbba"]
-[ext_resource type="PackedScene" uid="uid://betl44wk5bnj2" path="res://Scenes/anomaly.tscn" id="3_jjvhh"]
+[ext_resource type="Script" uid="uid://kfxyhfv17q0j" path="res://Scripts/perimeter_bus.gd" id="2_jjvhh"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8gbba"]
 bg_color = Color(0, 0, 0, 1)
@@ -53,10 +53,13 @@ border_color = Color(1, 1, 1, 1)
 [node name="Main" type="Node2D" unique_id=213897468]
 script = ExtResource("1_8gbba")
 
+[node name="PerimeterBus" type="Node2D" parent="." unique_id=2003841080]
+script = ExtResource("2_jjvhh")
+
+[node name="AnomalyContainer" type="Node2D" parent="." unique_id=141100300]
+
 [node name="Kernel" parent="." unique_id=178694451 instance=ExtResource("2_8gbba")]
 position = Vector2(360, 640)
-
-[node name="Anomaly" parent="." unique_id=914243220 instance=ExtResource("3_jjvhh")]
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=667964941]
 
@@ -185,6 +188,17 @@ theme_override_styles/focus = SubResource("StyleBoxFlat_21xkr")
 text = "> Mount_Drive: [ Kinetics ] -- (Cost: 20)"
 alignment = 0
 
+[node name="UpgradeMultiThreadBtn" type="Button" parent="UI/SystemPanel/TabContainer/Kinetics/VBoxContainer" unique_id=386847458]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/focus = SubResource("StyleBoxFlat_21xkr")
+text = "> Mount_Drive: [ Kinetics ] -- (Cost: 20)"
+alignment = 0
+
 [node name="Subroutines" type="MarginContainer" parent="UI/SystemPanel/TabContainer" unique_id=1481245171]
 visible = false
 layout_mode = 2
@@ -194,6 +208,16 @@ metadata/_tab_index = 2
 layout_mode = 2
 
 [node name="UpgradeIdleBtn" type="Button" parent="UI/SystemPanel/TabContainer/Subroutines/VBoxContainer" unique_id=1070223258]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/focus = SubResource("StyleBoxFlat_21xkr")
+text = "> Execute_Daemon: [ Bit_Miner.exe ] -- Lvl 0 (Cost: 25)"
+alignment = 0
+
+[node name="UpgradeBusBtn" type="Button" parent="UI/SystemPanel/TabContainer/Subroutines/VBoxContainer" unique_id=496068435]
 layout_mode = 2
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")

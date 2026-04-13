@@ -5,11 +5,13 @@ var current_phase: int = 0
 
 # Core player stats
 var stats: Dictionary = {
-	"speed_multiplier": 4.0, 
-	"max_speed": 1500.0,
+	"speed_multiplier": 2.0, 
+	"max_speed": 1000.0,
 	"safe_zone_top": 0.0,
 	"safe_zone_bottom": 1.0,
-	"idle_generation": 0
+	"idle_generation": 0,
+	"max_anomalies": 1,
+	"bus_packets": 0
 }
 
 # NEW: The upgrade data dictionary
@@ -41,6 +43,16 @@ var upgrades: Dictionary = {
 		"level": 0,
 		"base_cost": 50,
 		"cost_multiplier": 1.5 # High multiplier! Next levels: 150, 450, 1350...
+	},
+	"multi_thread": {
+		"level": 0,
+		"base_cost": 5000, # Very expensive! Adjust this based on your economy.
+		"cost_multiplier": 5.0 # Exponentially harder to get 3, 4, 5 anomalies.
+	},
+	"perimeter_bus": {
+		"level": 0,
+		"base_cost": 100, 
+		"cost_multiplier": 1.5 
 	}
 }
 

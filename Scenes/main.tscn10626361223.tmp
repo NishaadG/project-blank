@@ -1,0 +1,271 @@
+[gd_scene format=3 uid="uid://bny7aqncmvlg6"]
+
+[ext_resource type="Script" uid="uid://vwp2p8y5shpn" path="res://Scripts/main.gd" id="1_8gbba"]
+[ext_resource type="PackedScene" uid="uid://508mbjx0gf4k" path="res://Scenes/kernel.tscn" id="2_8gbba"]
+[ext_resource type="Script" uid="uid://kfxyhfv17q0j" path="res://Scripts/perimeter_bus.gd" id="2_jjvhh"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8gbba"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_8gbba"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_jjvhh"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_kry3j"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jjvhh"]
+bg_color = Color(0, 0, 0, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kry3j"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_21xkr"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 8.0
+bg_color = Color(0.6, 0.5921569, 0.6, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6bp64"]
+bg_color = Color(0.6, 0.6, 0.6, 0)
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+
+[node name="Main" type="Node2D" unique_id=213897468]
+script = ExtResource("1_8gbba")
+
+[node name="PerimeterBus" type="Node2D" parent="." unique_id=2003841080]
+script = ExtResource("2_jjvhh")
+
+[node name="AnomalyContainer" type="Node2D" parent="." unique_id=141100300]
+
+[node name="Kernel" parent="." unique_id=178694451 instance=ExtResource("2_8gbba")]
+position = Vector2(360, 640)
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=667964941]
+
+[node name="PulseManager" type="Control" parent="UI" unique_id=713028187]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="ConsoleLog" type="Label" parent="UI" unique_id=1438032285]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 59.0
+offset_top = -82.0
+offset_right = 99.0
+offset_bottom = -59.0
+grow_vertical = 0
+
+[node name="HackButton" type="Button" parent="UI" unique_id=1620156191]
+visible = false
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -31.0
+offset_right = 429.0
+grow_vertical = 0
+theme_override_colors/font_hover_pressed_color = Color(0, 1, 0, 1)
+theme_override_styles/normal = SubResource("StyleBoxFlat_8gbba")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_8gbba")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_jjvhh")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_kry3j")
+text = "> [ EXECUTE: install System_Panel.exe ]"
+
+[node name="SystemPanel" type="Panel" parent="UI" unique_id=1644864147]
+visible = false
+anchors_preset = -1
+anchor_top = 0.75
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_jjvhh")
+
+[node name="TabContainer" type="TabContainer" parent="UI/SystemPanel" unique_id=1267193758]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_hovered_color = Color(0, 1, 0, 1)
+theme_override_constants/side_margin = 2
+theme_override_font_sizes/font_size = 22
+theme_override_styles/panel = SubResource("StyleBoxFlat_kry3j")
+theme_override_styles/tab_unselected = SubResource("StyleBoxFlat_kry3j")
+theme_override_styles/tab_hovered = SubResource("StyleBoxFlat_kry3j")
+theme_override_styles/tab_selected = SubResource("StyleBoxFlat_kry3j")
+current_tab = 0
+
+[node name="Systems" type="MarginContainer" parent="UI/SystemPanel/TabContainer" unique_id=1816739096]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/SystemPanel/TabContainer/Systems" unique_id=2084102546]
+layout_mode = 2
+
+[node name="UnlockKineticsBtn" type="Button" parent="UI/SystemPanel/TabContainer/Systems/VBoxContainer" unique_id=1787718939]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/focus = SubResource("StyleBoxFlat_21xkr")
+text = "> Mount_Drive: [ Kinetics ] -- (Cost: 20)"
+alignment = 0
+
+[node name="UnlockSubroutinesBtn" type="Button" parent="UI/SystemPanel/TabContainer/Systems/VBoxContainer" unique_id=508846783]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/focus = SubResource("StyleBoxFlat_21xkr")
+text = "> Mount_Drive: [ Subroutines ] -- (Cost: 50)"
+alignment = 0
+
+[node name="UnlockTopHudBtn" type="Button" parent="UI/SystemPanel/TabContainer/Systems/VBoxContainer" unique_id=154376427]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/focus = SubResource("StyleBoxFlat_21xkr")
+text = "> Install_Firmware: [ Top_HUD.sys ] -- (Cost: 30)"
+alignment = 0
+
+[node name="Kinetics" type="MarginContainer" parent="UI/SystemPanel/TabContainer" unique_id=1668881044]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/SystemPanel/TabContainer/Kinetics" unique_id=249518069]
+layout_mode = 2
+
+[node name="UpgradeSpeedBtn" type="Button" parent="UI/SystemPanel/TabContainer/Kinetics/VBoxContainer" unique_id=1404542854]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/focus = SubResource("StyleBoxFlat_21xkr")
+text = "> Mount_Drive: [ Kinetics ] -- (Cost: 20)"
+alignment = 0
+
+[node name="UpgradeExtractionBtn" type="Button" parent="UI/SystemPanel/TabContainer/Kinetics/VBoxContainer" unique_id=1356321345]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/focus = SubResource("StyleBoxFlat_21xkr")
+text = "> Mount_Drive: [ Kinetics ] -- (Cost: 20)"
+alignment = 0
+
+[node name="UpgradeMultiThreadBtn" type="Button" parent="UI/SystemPanel/TabContainer/Kinetics/VBoxContainer" unique_id=386847458]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/focus = SubResource("StyleBoxFlat_21xkr")
+text = "> Mount_Drive: [ Kinetics ] -- (Cost: 20)"
+alignment = 0
+
+[node name="Subroutines" type="MarginContainer" parent="UI/SystemPanel/TabContainer" unique_id=1481245171]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/SystemPanel/TabContainer/Subroutines" unique_id=388336629]
+layout_mode = 2
+
+[node name="UpgradeIdleBtn" type="Button" parent="UI/SystemPanel/TabContainer/Subroutines/VBoxContainer" unique_id=1070223258]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/focus = SubResource("StyleBoxFlat_21xkr")
+text = "> Execute_Daemon: [ Bit_Miner.exe ] -- Lvl 0 (Cost: 25)"
+alignment = 0
+
+[node name="UpgradeBusBtn" type="Button" parent="UI/SystemPanel/TabContainer/Subroutines/VBoxContainer" unique_id=496068435]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/focus = SubResource("StyleBoxFlat_21xkr")
+text = "> Execute_Daemon: [ Bit_Miner.exe ] -- Lvl 0 (Cost: 25)"
+alignment = 0
+
+[node name="TopHUD" type="Panel" parent="UI" unique_id=1425753144]
+visible = false
+anchors_preset = -1
+anchor_right = 1.0
+anchor_bottom = 0.037
+theme_override_styles/panel = SubResource("StyleBoxFlat_6bp64")
+
+[node name="SettingsBtn" type="Button" parent="UI/TopHUD" unique_id=892658036]
+layout_mode = 1
+offset_right = 69.0
+offset_bottom = 40.0
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_21xkr")
+text = "[ SETTING ]"
+
+[node name="BitsLabel" type="Label" parent="UI/TopHUD" unique_id=1803193672]
+layout_mode = 1
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.164
+anchor_right = 0.5
+anchor_bottom = 0.164
+offset_left = -0.5
+offset_right = 0.5
+offset_bottom = 28.0
+grow_horizontal = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 24
+
+[node name="CreditsBtn" type="Button" parent="UI/TopHUD" unique_id=2060054230]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -78.0
+offset_bottom = 40.0
+grow_horizontal = 0
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_21xkr")
+theme_override_styles/hover = SubResource("StyleBoxFlat_21xkr")
+text = "[ CREDITS ]"
